@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  
+  --primary: #0f4c3a; /* FIFA Emerald */
+  --primary-foreground: #ffffff;
+  
+  --secondary: #d4af37; /* FIFA Gold */
+  --secondary-foreground: #0f172a;
+  
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  
+  --border: #e2e8f0;
+  --ring: #0f4c3a;
+  
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  
+  --success: #16a34a;
+  --warning: #ea580c;
+  --accent: #dc2626; /* Emergency Red */
+  --accent-foreground: #ffffff;
+}
+
+.dark {
+  --background: #061511; /* Very deep dark emerald black */
+  --foreground: #f8fafc;
+  
+  --primary: #146c53;
+  --primary-foreground: #ffffff;
+  
+  --secondary: #e5c158;
+  --secondary-foreground: #061511;
+  
+  --card: #0b221b; /* Glassmorphic deep emerald card */
+  --card-foreground: #f8fafc;
+  
+  --border: #14352b;
+  --ring: #e5c158;
+  
+  --muted: #0d2a21;
+  --muted-foreground: #94a3b8;
+  
+  --success: #22c55e;
+  --warning: #f97316;
+  --accent: #ef4444;
+  --accent-foreground: #ffffff;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.dark .glass-panel {
+  background: rgba(11, 34, 27, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(20, 53, 43, 0.5);
+}
+
+/* Custom Animations */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s infinite;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+/* High Contrast Adjustments */
+.high-contrast {
+  --background: #ffffff !important;
+  --foreground: #000000 !important;
+  --card: #ffffff !important;
+  --card-foreground: #000000 !important;
+  --border: #000000 !important;
+  --primary: #000000 !important;
+  --primary-foreground: #ffffff !important;
+  --secondary: #ffffff !important;
+  --secondary-foreground: #000000 !important;
+  --muted: #ffffff !important;
+  --muted-foreground: #000000 !important;
+}
+
+.high-contrast.dark {
+  --background: #000000 !important;
+  --foreground: #ffffff !important;
+  --card: #000000 !important;
+  --card-foreground: #ffffff !important;
+  --border: #ffffff !important;
+  --primary: #ffffff !important;
+  --primary-foreground: #000000 !important;
+  --secondary: #000000 !important;
+  --secondary-foreground: #ffffff !important;
+  --muted: #000000 !important;
+  --muted-foreground: #ffffff !important;
+}

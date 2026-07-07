@@ -1,0 +1,78 @@
+steps:
+  # 1. Build Backend Image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'build',
+      '-t', '$_AR_LOCATION-docker.pkg.dev/$PROJECT_ID/$_AR_REPOSITORY/stadiumverse-backend:$COMMIT_SHA',
+      './backend'
+    ]
+    id: 'build-backend'
+
+  # 2. Build Frontend Image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'build',
+      '-t', '$_AR_LOCATION-docker.pkg.dev/$PROJECT_ID/$_AR_REPOSITORY/stadiumverse-frontend:$COMMIT_SHA',
+      '--build-arg', 'NEXT_PUBLIC_API_URL=$_NEXT_PUBLIC_API_URL',
+      './frontend'
+    ]
+    id: 'build-frontend'
+    depends_on: ['build-backend']
+
+  # 3. Push Images to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'push',
+      '$_AR_LOCATION-docker.pkg.dev/$PROJECT_ID/$_AR_REPOSITORY/stadiumverse-backend:$COMMIT_SHA'
+    ]
+    id: 'push-backend'
+    depends_on: ['build-backend']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'push',
+      '$_AR_LOCATION-docker.pkg.dev/$PROJECT_ID/$_AR_REPOSITORY/stadiumverse-frontend:$COMMIT_SHA'
+    ]
+    id: 'push-frontend'
+    depends_on: ['build-frontend']
+
+  # 4. Deploy Backend to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args: [
+      'run', 'deploy', 'stadiumverse-backend',
+      '--image', '$_AR_LOCATION-docker.pkg.dev/$PROJECT_ID/$_AR_REPOSITORY/stadiumverse-backend:$COMMIT_SHA',
+      '--region', '$_GCP_REGION',
+      '--platform', 'managed',
+      '--allow-unauthenticated',
+      '--set-env-vars', 'MOCK_MODE=True,GEMINI_API_KEY=$_GEMINI_API_KEY'
+    ]
+    id: 'deploy-backend'
+    depends_on: ['push-backend']
+
+  # 5. Deploy Frontend to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args: [
+      'run', 'deploy', 'stadiumverse-frontend',
+      '--image', '$_AR_LOCATION-docker.pkg.dev/$PROJECT_ID/$_AR_REPOSITORY/stadiumverse-frontend:$COMMIT_SHA',
+      '--region', '$_GCP_REGION',
+      '--platform', 'managed',
+      '--allow-unauthenticated'
+    ]
+    id: 'deploy-frontend'
+    depends_on: ['push-frontend', 'deploy-backend']
+
+images:
+  - '$_AR_LOCATION-docker.pkg.dev/$PROJECT_ID/$_AR_REPOSITORY/stadiumverse-backend:$COMMIT_SHA'
+  - '$_AR_LOCATION-docker.pkg.dev/$PROJECT_ID/$_AR_REPOSITORY/stadiumverse-frontend:$COMMIT_SHA'
+
+substitutions:
+  _AR_LOCATION: 'us-central1'
+  _AR_REPOSITORY: 'stadiumverse-repo'
+  _GCP_REGION: 'us-central1'
+  _NEXT_PUBLIC_API_URL: 'https://stadiumverse-backend-url-placeholder.run.app'
+  _GEMINI_API_KEY: ''
+
+options:
+  logging: CLOUD_LOGGING_ONLY
