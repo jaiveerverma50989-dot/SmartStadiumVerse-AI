@@ -1,0 +1,19 @@
+services:
+  # Backend FastAPI Service
+  - type: web
+    name: stadiumverse-backend
+    runtime: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    rootDir: backend
+    envVars:
+      - key: MOCK_MODE
+        value: "True"
+      - key: GEMINI_API_KEY
+        value: ""
+      - key: JWT_SECRET
+        value: "super-secret-key-for-fifa-stadiumverse-2026"
+      - key: PYTHON_VERSION
+        value: "3.11.0"
